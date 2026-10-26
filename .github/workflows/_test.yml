@@ -20,7 +20,7 @@ jobs:
                   - { runner: macos-latest, python_exec: ".venv/bin/python", extra_rustflags: "-C split-debuginfo=off"}
                   - { runner: macos-13, python_exec: ".venv/bin/python", extra_rustflags: "-C split-debuginfo=off"}
                   - { runner: windows-latest, python_exec: ".venv\\Scripts\\python" }
-        runs-on: ${{ matrix.platform.runner }}
+        runs-on: "${{ (matrix.platform.runner) == 'ubuntu-latest' && fromJSON('[\"self-hosted\",\"linux\",\"x64\"]') || (matrix.platform.runner) == 'ubuntu-24.04-arm' && fromJSON('[\"self-hosted\",\"linux\",\"ARM64\"]') || (matrix.platform.runner) == 'macos-latest' && fromJSON('[\"self-hosted\",\"macOS\",\"ARM64\"]') || (matrix.platform.runner) == 'macos-13' && fromJSON('[\"self-hosted\",\"macOS\",\"x64\"]') || (matrix.platform.runner) == 'windows-latest' && fromJSON('[\"self-hosted\",\"windows\",\"x64\"]') || (matrix.platform.runner) }}"
         env:
           RUSTFLAGS: "-C debuginfo=0 ${{ matrix.platform.extra_rustflags }}"
           CARGO_INCREMENTAL: "0"
@@ -76,7 +76,7 @@ jobs:
             ${{ matrix.platform.python_exec }} -m pytest --capture=no python/cocoindex/tests
 
     validate-3p-notices:
-        runs-on: ubuntu-latest
+        runs-on: [self-hosted, linux, x64]
         steps:
         - uses: actions/checkout@v4
           with:

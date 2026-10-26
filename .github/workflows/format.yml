@@ -26,7 +26,7 @@ permissions:
 jobs:
   rust-format-check:
     name: Check Rust formatting
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +40,7 @@ jobs:
 
   python-format-check:
     name: Check Python formatting
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
         with:

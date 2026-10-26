@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   create-versioned-toml:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,7 +28,7 @@ jobs:
           path: Cargo.toml
 
   generate-3p-notices:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     needs: [create-versioned-toml]
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +53,7 @@ jobs:
           path: THIRD_PARTY_NOTICES.html
 
   build:
-    runs-on: ${{ matrix.platform.runner }}
+    runs-on: "${{ (matrix.platform.runner) == 'ubuntu-latest' && fromJSON('[\"self-hosted\",\"linux\",\"x64\"]') || (matrix.platform.runner) == 'ubuntu-24.04-arm' && fromJSON('[\"self-hosted\",\"linux\",\"ARM64\"]') || (matrix.platform.runner) == 'macos-latest' && fromJSON('[\"self-hosted\",\"macOS\",\"ARM64\"]') || (matrix.platform.runner) == 'macos-13' && fromJSON('[\"self-hosted\",\"macOS\",\"x64\"]') || (matrix.platform.runner) == 'windows-latest' && fromJSON('[\"self-hosted\",\"windows\",\"x64\"]') || (matrix.platform.runner) }}"
     needs: [create-versioned-toml, generate-3p-notices]
     strategy:
       matrix:
@@ -91,7 +91,7 @@ jobs:
           path: dist
 
   test-abi3:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, x64]
     needs: build
     strategy:
       matrix:
@@ -109,7 +109,7 @@ jobs:
 
 
   sdist:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     needs: [create-versioned-toml, generate-3p-notices]
     steps:
       - uses: actions/checkout@v4
@@ -134,7 +134,7 @@ jobs:
 
   release:
     name: Release
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     needs: [create-versioned-toml, build, test-abi3, sdist, generate-3p-notices]
     permissions:
       # Use to sign the release artifacts
